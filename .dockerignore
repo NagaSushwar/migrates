@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+**/.venv
+**/__pycache__
+**/.pytest_cache
+engine/data
+engine/tests
+web/node_modules
+web/dist
+.impeccable
+*.db
+*.db-wal
+*.db-shm

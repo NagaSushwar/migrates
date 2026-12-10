@@ -1,0 +1,16 @@
+# docker compose up --build   ->   http://localhost:8765
+# Secrets come from .env (see .env.example); data stays in the named volume.
+services:
+  migrateos:
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"
+    env_file: .env
+    environment:
+      MIGRATEOS_DATA: /data
+      MIGRATEOS_WEB_PORT: "8765"
+    volumes:
+      - migrateos-data:/data
+    restart: unless-stopped
+volumes:
+  migrateos-data:

@@ -1,0 +1,3 @@
+# The engine needs only the Python standard library. The web server needs these.
+Django==4.2.30
+gunicorn==23.0.0

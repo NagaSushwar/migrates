@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+engine/data/
+*.db
+*.db-wal
+*.db-shm
+.pytest_cache/
+web/node_modules/
+web/dist/
+.impeccable/review/
+.env
+.env.*
+!.env.example
