@@ -63,12 +63,14 @@ def _strip_punct(w: str) -> str:
 
 
 def missing_words(source: Sequence[str], dest: Sequence[str]) -> List[str]:
-    """Source words not matched, in order, by the destination."""
+    """Source words not matched, in order, by the destination. Words split or joined differently but with
+    exactly the same characters count as matched ('g it' where markup split 'git')."""
     sm = difflib.SequenceMatcher(None, list(source), list(dest), autojunk=False)
     matched = [False] * len(source)
-    for a, _, size in sm.get_matching_blocks():
-        for i in range(a, a + size):
-            matched[i] = True
+    for op, a1, a2, b1, b2 in sm.get_opcodes():
+        if op == "equal" or (op == "replace" and "".join(source[a1:a2]) == "".join(dest[b1:b2])):
+            for i in range(a1, a2):
+                matched[i] = True
     return [w for w, ok in zip(source, matched) if not ok]
 
 

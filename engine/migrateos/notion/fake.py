@@ -140,9 +140,10 @@ class FakeNotion:
         for b in children:
             if len(children_of(b)) > 100:
                 raise Rejected("more than 100 nested children", 400)
-            if any(children_of(c) for c in children_of(b)):
-                raise Rejected("more than two levels of nesting", 400)
-        for b in children + [k for b in children for k in children_of(b)]:  # live Notion's body checks
+            if any(children_of(g) for c in children_of(b) for g in children_of(c)):
+                raise Rejected("a fourth level of nesting in one request", 400)  # probed live: 3 accepted, 4 refused
+        kids = [k for b in children for k in children_of(b)]
+        for b in children + kids + [g for k in kids for g in children_of(k)]:  # live Notion's body checks
             body = b.get(b["type"]) or {}
             if len(body.get("rich_text") or []) > 100 or any(len(c) > 100 for c in body.get("cells") or []):
                 raise Rejected("400 validation_error body failed validation: more than 100 rich text items", 400)

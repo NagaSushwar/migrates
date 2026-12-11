@@ -123,7 +123,7 @@ refuses to start until it's checked and approved again.
 | Symptom | Cause | Fix |
 |---|---|---|
 | `validation_error … extension that is not supported` | Notion refuses that file type | Automatic: `.txt` or `.zip`, content unchanged |
-| `body failed validation` on page text | a table inside a callout, or a paragraph over 100 formatting runs | Automatic: follow-up request for tables; paragraph split |
+| `body failed validation` on page text | a fourth level of nesting, a table sent without its rows, or a paragraph over 100 formatting runs | Automatic: deeper levels and tables follow in later requests; paragraph split |
 | `403 restricted_resource`, `block_limit` | Free workspace block limit | Upgrade the workspace, then run again (it resumes) |
 | A run "stuck" on one number | an issue with dozens of comments | Progress counts every item; watch the live numbers |
 | `The read operation timed out` | network | Run again: uncertain writes are checked before resending |

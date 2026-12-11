@@ -414,6 +414,8 @@ class Transformer:
                 if "," in name:
                     name = name.replace(",", " ")
                     notes.append(f"Comma removed from option '{t}'")
+                if len(name) > 100:
+                    notes.append(f"Option cut to Notion's 100-character limit; the full value is: {name}")
                 names.append(name[:100])
             if kind == "select":
                 return {"select": {"name": names[0]}}
@@ -610,7 +612,20 @@ def iso_date(s: str) -> str:
 def load_issues(store: Store, mid: str) -> List[Dict[str, Any]]:
     from .sources import issue_sort_key
     rows = store.all("SELECT raw_json FROM snapshot_issues WHERE migration_id = ?", mid)
-    return sorted((json.loads(r["raw_json"]) for r in rows), key=lambda i: issue_sort_key(i["key"]))
+    return sorted((current_text(json.loads(r["raw_json"])) for r in rows), key=lambda i: issue_sort_key(i["key"]))
+
+
+def current_text(issue: Dict[str, Any]) -> Dict[str, Any]:
+    """Data Center text is converted again from Jira's original markup, which the snapshot keeps, so a fix to
+    the converter reaches migrations that were already scanned."""
+    from .wiki import wiki_to_adf
+    f = issue["fields"]
+    for fid, raw in (f.get("_wiki") or {}).items():
+        f[fid] = wiki_to_adf(raw)
+    for c in (f.get("comment") or {}).get("comments", []):
+        if isinstance(c.get("body_wiki"), str):
+            c["body"] = wiki_to_adf(c["body_wiki"])
+    return issue
 
 
 def split_ranges(size: int, cap: int) -> List[Tuple[int, int]]:

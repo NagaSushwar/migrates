@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional, Tuple
 Node = Dict[str, Any]
 
 BLOCK_MACRO = re.compile(r"^\s*\{(code|noformat|quote|panel)(?::([^}]*))?\}\s*(.*)$")
+MID_MACRO = re.compile(r"^(.*?\S.*?)(?<!\\)\{(?:code|noformat|quote|panel)(?::[^}]*)?\}")
 HEADING = re.compile(r"^\s*h([1-6])\.\s+(.*)$")
 LIST = re.compile(r"^\s*([*#-]+)\s+(.*)$")
 TABLE = re.compile(r"^\s*\|")
@@ -39,6 +40,7 @@ def wiki_to_adf(text: Optional[str]) -> Optional[Node]:
 # ---- blocks -----------------------------------------------------------------------
 
 def _blocks(lines: List[str]) -> List[Node]:
+    lines = list(lines)  # text sharing a line with a macro is split onto lines of its own below
     out: List[Node] = []
     para: List[str] = []
     i = 0
@@ -50,12 +52,18 @@ def _blocks(lines: List[str]) -> List[Node]:
 
     while i < len(lines):
         line = lines[i]
+        mid = MID_MACRO.match(line)
+        if mid and not TABLE.match(line):     # 'For example:{code}...': the text first, then the block
+            lines[i:i + 1] = [mid.group(1), line[mid.end(1):]]
+            line = lines[i]
         m = BLOCK_MACRO.match(line)
         if m:
             flush()
             name, params, rest = m.group(1), m.group(2) or "", m.group(3)
-            body, i = _until_close(lines, i, name, rest)
+            body, i, after = _until_close(lines, i, name, rest)
             out.append(_macro(name, params, body))
+            if after.strip():                 # '{code}We should also...': text after the closing tag
+                lines.insert(i, after)
             continue
         if not line.strip():
             flush()
@@ -100,23 +108,26 @@ def _is_strike_line(line: str) -> bool:
     return s.startswith("-") and not s.startswith("- ") and not s.startswith("--")
 
 
-def _until_close(lines: List[str], i: int, name: str, rest: str) -> Tuple[List[str], int]:
+def _until_close(lines: List[str], i: int, name: str, rest: str) -> Tuple[List[str], int, str]:
+    """(lines inside the macro, next line, text after the closing tag on the same line)."""
     close = "{" + name + "}"
     body: List[str] = []
     if close in rest:  # {code}x{code} on one line
-        return [rest[:rest.index(close)]], i + 1
+        at = rest.index(close)
+        return [rest[:at]], i + 1, rest[at + len(close):]
     if rest:
         body.append(rest)
     i += 1
     while i < len(lines):
         if close in lines[i]:
-            before = lines[i][:lines[i].index(close)]
+            at = lines[i].index(close)
+            before = lines[i][:at]
             if before.strip():
                 body.append(before)
-            return body, i + 1
+            return body, i + 1, lines[i][at + len(close):]
         body.append(lines[i])
         i += 1
-    return body, i  # unclosed: everything to the end
+    return body, i, ""  # unclosed: everything to the end
 
 
 def _params(params: str) -> Dict[str, str]:
@@ -252,6 +263,7 @@ def _inline(text: str, marks: Optional[List[Node]] = None) -> List[Node]:
         elif g["link"]:
             label, _, target = g["link"].partition("|")
             target = (target or label).strip()
+            label = label if label.strip() else target     # [|https://...]: an empty label shows the address
             if target.startswith("^"):
                 add(label.lstrip("^"))  # link to an attachment: keep its name
             elif re.match(r"^(https?://|mailto:)", target):
@@ -294,10 +306,10 @@ def wiki_plain(text: Optional[str]) -> str:
     s = re.sub(r"\[([^\]|\n]+)\|[^\]\n]+\]", r" \1 ", s)       # [label|target] -> label
     s = re.sub(r"\[\^?([^\]\n]+)\]", r" \1 ", s)
     s = re.sub(r"\\\\", " ", s)
-    s = re.sub(r"\\(.)", r"\1", s)
+    s = re.sub(r"\\([^\w\s])", r"\1", s)                       # \* is an escape; C:\Users is not
     s = re.sub(r"\?\?", " ", s)
     s = re.sub(r"(?<!\w)\+(?=\S)|(?<=\S)\+(?!\w)", " ", s)
-    s = re.sub(r"[\^~]", "", s)                                # x^2^ -> x2, as it reads in Notion
+    s = re.sub(r"([\^~])([^\s^~]+)\1", r"\2", s)               # x^2^ -> x2; '50~60' keeps both numbers
     s = s.replace("|", " ").replace("{{", " ").replace("}}", " ")
     s = re.sub(r"^\s*-{4,}\s*$", " ", s, flags=re.M)
     return s

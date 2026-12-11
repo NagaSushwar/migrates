@@ -235,3 +235,55 @@ def test_rewriting_page_text_keeps_the_history_and_files(full):
     assert sum(b["type"] == "toggle" for b in tree) == 1 and any(b["type"] == "file" for b in tree)
     v = Verifier(store, "t", fake, files_root=tmp / "files").run()
     assert [e for e in v.entries if not e.expected and e.status != "preserved"] == []
+
+
+def test_text_sharing_a_line_with_a_code_tag_is_kept():
+    """Found by Verify on 3,575 real issues: text after a closing {code} was dropped in some of them."""
+    from migrateos.compare import adf_text, words
+    from migrateos.wiki import wiki_plain, wiki_to_adf
+    for raw, want in [
+        ("{code}a b{code}We should check this", "a b We should check this"),
+        ("{code}\none\n{code}two\nthree", "one two three"),
+        ("For example:{code}x y{code}then {noformat}z{noformat}end", "For example x y then z end"),
+        ("intro {code:java}\nint a;\n{code} outro", "intro int a outro"),
+        ("* item {code}k{code}\n* next", "item k next"),
+    ]:
+        assert words(adf_text(wiki_to_adf(raw))) == words(want), raw
+        assert words(wiki_plain(raw)) == words(want), raw
+
+
+def test_the_checker_reads_backslashes_and_tildes_like_jira():
+    from migrateos.compare import words
+    from migrateos.wiki import wiki_plain
+    assert words(wiki_plain(r"C:\Users\ana and 50~60 and \*star\* and x^2^")) == \
+        ["C", "Users", "ana", "and", "50", "60", "and", "star", "and", "x2"]
+
+
+def test_a_dropdown_value_over_100_characters_is_reported_with_its_full_text():
+    from migrateos.transform import Transformer
+    plan = {"entries": [{"field_id": "f", "notion_type": "select", "notion_name": "Theme"}], "options": {}}
+    long = "v" * 113
+    pp = Transformer(plan, [{"key": "T-1", "fields": {"f": {"value": long}}}]).page({"key": "T-1", "fields": {"f": {"value": long}}})
+    assert len(pp.properties["Theme"]["select"]["name"]) == 100 and long in pp.notes["f"][0]
+
+
+def test_the_simulator_takes_three_levels_and_refuses_a_fourth_like_live_notion():
+    from migrateos.notion.client import Rejected
+    def li(*kids):
+        return {"type": "bulleted_list_item", "bulleted_list_item": {"rich_text": [], **({"children": list(kids)} if kids else {})}}
+    n = FakeNotion()
+    n.append_children(n.parent_page, [li(li(li()))])
+    with pytest.raises(Rejected):
+        n.append_children(n.parent_page, [li(li(li(li())))])
+
+
+def test_a_link_with_an_empty_label_keeps_its_address():
+    from migrateos.compare import adf_text, words
+    from migrateos.wiki import wiki_to_adf
+    assert "support example com" in " ".join(words(adf_text(wiki_to_adf("Duplicate. [|https://support.example.com/welcome]"))))
+
+
+def test_words_joined_differently_match_but_a_missing_letter_does_not():
+    from migrateos.compare import missing_words
+    assert missing_words(["a", "g", "it", "z"], ["a", "git", "z"]) == []
+    assert missing_words(["a", "g", "it", "z"], ["a", "gt", "z"]) == ["g", "it"]

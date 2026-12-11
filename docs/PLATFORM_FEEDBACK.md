@@ -68,10 +68,12 @@ deleted it.
 
 ## 6. Nesting depth per request is undocumented in numbers; tables must arrive with their rows
 
-- **Seen:** a table inside a callout was refused (3 levels in one request: callout → table → rows). Notion's
+- **Probed:** three levels in one request are accepted (list in list in list; callout → table → rows). A fourth
+  is refused: `children should be not present`. A table sent without its rows is refused too. Notion's
   request-limits reference mentions "the depth of children in requests" but gives no number.
+- **Cost:** deeply nested Jira lists fail with the whole batch of text they were sent in, not just the deep item.
 - **Workaround:**
-  - Children are sent at most two levels deep per request.
+  - Children are sent at most two levels deep per request; deeper ones follow in later requests.
   - A table nested in a container is added in a follow-up request, with its rows, so it stays in place.
 - **Ask:** state the depth limit in the reference.
 

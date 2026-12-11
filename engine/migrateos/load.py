@@ -890,8 +890,8 @@ class Loader:
 
 
 def first_batch(kids: List[Dict[str, Any]]) -> int:
-    """How many children go in the same request as their parent. Notion allows two levels per request,
-    and a table must be created with its rows, so a table inside a callout, toggle or list item is sent
+    """How many children go in the same request as their parent. This loader sends two
+    levels per request (Notion refuses a fourth), and a table must be created with its rows, so a table inside a callout, toggle or list item is sent
     in a follow-up call to that parent (with its rows), keeping it exactly where it was."""
     n = min(len(kids), MAX_BLOCKS_PER_CALL)
     for i, k in enumerate(kids[:n]):

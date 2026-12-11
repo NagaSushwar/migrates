@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Migration comparison</title>
+<meta name="claude:search" content="An interactive before and after of one Jira to Notion migration: a plain script beside MigrateOS on the same 3,575 public issues. Viewers step through a cut-off run, a deleted file and a repair, watch every attachment as a square, and search the 77 items the script could not deliver. White and black, with yellow for what is missing.">
+<style>
+/* VOICE work
+   IDEA an exact inventory sheet: every attachment is one square
+   PICTURE two grids of 295 squares, yellow where the file never arrived
+   COLOUR white, black, concrete, safety yellow only for missing
+   TYPE Hanken Grotesk
+   LAYOUT finding, step control, two grids side by side; stacked on a phone */
+@import url("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap");
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f3f3ef);--dim:light-dark(#55554f,#b5b5ac);--plane:light-dark(#ecece8,#262624);--sq:light-dark(#8f8f88,#77776f);--line:light-dark(#c9c9c3,#44443f);--miss:#ffe600}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.band>*{max-width:1240px;margin-inline:auto}
+.plane{background:var(--plane)}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:500;margin-block:0 14px;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;font-weight:500;margin-block:0 14px;letter-spacing:-.01em}
+p{margin:0 0 12px;max-width:70ch}
+.dim{color:var(--dim)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-block:22px 10px}
+button,input,select{font:inherit;font-size:16px;color:inherit;min-height:44px;border:1px solid var(--ink);background:var(--bg);border-radius:0;padding:8px 16px}
+button{cursor:pointer}
+button:hover{background:var(--plane)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid #3d7bff;outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin-top:22px}
+.side h2{margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13px,1fr));gap:3px;margin-block:16px}
+.grid i{aspect-ratio:1;background:var(--sq)}
+.grid i.m{background:var(--miss);outline:1.5px solid #111;outline-offset:-1.5px}
+.grid i.r{background:var(--ink)}
+dl{margin:0}
+dl div{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:7px 0}
+dt{color:var(--dim)}
+dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.say{border-top:1px solid var(--ink);padding-top:12px;margin-top:4px;min-height:5.2em}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;margin-top:8px}
+.key i{display:inline-block;width:12px;height:12px;margin-right:6px;background:var(--sq);vertical-align:-1px}
+.key i.m{background:var(--miss);outline:1.5px solid #111;outline-offset:-1.5px}
+.key i.r{background:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.tools input{flex:1 1 260px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 14px 8px 0;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th{font-weight:700;border-top:0}
+td:first-child,td:nth-child(3){white-space:nowrap}
+a{color:inherit;text-underline-offset:3px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px)}
+ul{margin:0;padding-left:20px;max-width:70ch}
+li{margin-bottom:8px}
+@media(max-width:700px){.two,.cols{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(10px,1fr));gap:2px;margin-block:12px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flex;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);flex:0 0 7.5em;color:var(--dim)}}
+</style></head><body>
+<section class="band">
+<h1>The same Jira project, moved twice</h1>
+<p>3,575 public issues with 8,215 comments and 295 attachments, moved by a plain script and by MigrateOS. Both runs were cut off at the same moment: just after Notion created a page, before the tool heard back. Each square below is one attachment.</p>
+<div class="steps" role="group" aria-label="Moment to show"><button data-s="0">After the run</button><button data-s="1">Someone deletes a file</button><button data-s="2">After repair</button></div>
+<div class="two"><div class="side" id="a"><h2>Plain script</h2><div class="grid" role="img"></div><dl></dl><p class="say" aria-live="polite"></p></div>
+<div class="side" id="b"><h2>MigrateOS</h2><div class="grid" role="img"></div><dl></dl><p class="say" aria-live="polite"></p></div></div>
+<div class="key dim"><span><i></i>In Notion</span><span><i class="m"></i>Missing</span><span><i class="r"></i>Put back by repair</span></div>
+</section>
+<section class="band plane">
+<h2>What the script could not deliver, and what MigrateOS did instead</h2>
+<div class="tools"><input id="q" type="search" placeholder="Search by issue or file name" aria-label="Search by issue or file name"><select id="k" aria-label="Reason"><option value="">Every reason</option><option>file type refused</option><option>over the 5 MB limit</option><option>nested more than three levels deep</option></select></div>
+<p class="dim" id="n" aria-live="polite"></p>
+<table class="stack"><thead><tr><th>Issue</th><th>Item</th><th>Size</th><th>Why the script failed</th><th>MigrateOS</th></tr></thead><tbody id="t"></tbody></table>
+<p id="more" style="margin-top:16px"><button id="all">Show all</button></p>
+</section>
+<section class="band"><div class="cols"><div>
+<h2>How the comparison was run</h2>
+<ul><li><b>Simulated Notion.</b> Neither run wrote to a live workspace. The simulator refuses what live Notion refused when we met or tested it: certain file types, files over the workspace limit and a fourth level of nesting.</li>
+<li><b>We wrote the script.</b> It is not Notion's own Jira sync or any vendor's product. It uses MigrateOS's field mapping and text conversion, saves a checkpoint after each issue, logs every refusal and carries on.</li>
+<li><b>One checker for both.</b> Each result was read back and compared with the same frozen copy of Jira.</li>
+<li><b>Known, expected changes</b> (a renamed file, a comment date written as text) are not counted as problems for either side.</li></ul>
+</div><div>
+<h2>What it cost, and what it caught</h2>
+<ul><li>MigrateOS made 17,681 requests against the script's 17,057, about 4% more.</li>
+<li>The first time we ran this, the checker also found a fault in MigrateOS: text typed straight after a code block, and a link without a label, were dropped. It had damaged 10 texts, 84 words in all. That is fixed, covered by a test, and the figures here are from the run after the fix.</li>
+<li>Change history was left out of both runs so the scope matched.</li></ul>
+<p class="dim">Source: the public TOOLS project on jira.mongodb.org, read in December 2026. Not affiliated with MongoDB, Atlassian or Notion. Code: <a href="https://github.com/NagaSushwar/migrates">github.com/NagaSushwar/migrates</a></p>
+</div></div></section>
+<script>{
+const D={"rows":[["TOOLS-8","mongodump_1544_2012-10-08_18-40-31-135_061c.dmp",70419947,"over the 5 MB limit","sent in 14 parts"],["TOOLS-75","dbsnp-all-version2.vcf",15973,"file type refused","sent as dbsnp-all-version2.vcf.txt"],["TOOLS-100","mongofiles_rename.diff",4116,"file type refused","sent as mongofiles_rename.diff.txt"],["TOOLS-137","names.bson",39,"file type refused","sent inside names.bson.zip"],["TOOLS-176","dump.tgz",593,"file type refused","sent inside dump.tgz.zip"],["TOOLS-187","bad_user.bson",410000,"file type refused","sent inside bad_user.bson.zip"],["TOOLS-187","fuzzer.py",1244,"file type refused","sent as fuzzer.py.txt"],["TOOLS-187","user.bson",410000,"file type refused","sent inside user.bson.zip"],["TOOLS-191","diaglog.4f86f5ef",616,"file type refused","sent inside diaglog.4f86f5ef.zip"],["TOOLS-375","bad_cstring.bson",283,"file type refused","sent inside bad_cstring.bson.zip"],["TOOLS-375","bad_type.bson",283,"file type refused","sent inside bad_type.bson.zip"],["TOOLS-379","citylots_original.json.gz",22909563,"over the 5 MB limit","sent in 5 parts"],["TOOLS-382","broken_array.bson",1090,"file type refused","sent inside broken_array.bson.zip"],["TOOLS-432","wt_large.out",412,"file type refused","sent as wt_large.out.txt"],["TOOLS-432","wt.out",412,"file type refused","sent as wt.out.txt"],["TOOLS-465","repro.js",1057,"file type refused","sent as repro.js.txt"],["TOOLS-475","slave_ok.js",1468,"file type refused","sent as slave_ok.js.txt"],["TOOLS-476","fields_json.js",2953,"file type refused","sent as fields_json.js.txt"],["TOOLS-477","fields_json.js",2937,"file type refused","sent as fields_json.js.txt"],["TOOLS-702","system.indexes.bson",8913,"file type refused","sent inside system.indexes.bson.zip"],["TOOLS-716","dump_query",308214,"file type refused","sent as dump_query.txt"],["TOOLS-862","mongo_example.py",4451,"file type refused","sent as mongo_example.py.txt"],["TOOLS-902","mongoServer.log",650886,"file type refused","sent as mongoServer.log.txt"],["TOOLS-908","report.bson",32770,"file type refused","sent inside report.bson.zip"],["TOOLS-1075","a.json",35554833,"over the 5 MB limit","sent in 7 parts"],["TOOLS-1075","posts.json",35553830,"over the 5 MB limit","sent in 7 parts"],["TOOLS-1109","syscall-dup2-to-dup3.patch",704,"file type refused","sent as syscall-dup2-to-dup3.patch.txt"],["TOOLS-1121","blackbox.bson",143871677,"over the 5 MB limit","sent in 29 parts"],["TOOLS-1126","mongodb.log",8433,"file type refused","sent as mongodb.log.txt"],["TOOLS-1186","archive",2059,"file type refused","sent inside archive.zip"],["TOOLS-1502","mr.pcap",100859660,"over the 5 MB limit","sent in 20 parts"],["TOOLS-1530","diagnostic.data.tar.gz",19340594,"over the 5 MB limit","sent in 4 parts"],["TOOLS-1545","mongoimport_tsv_delim_patch",5113,"file type refused","sent as mongoimport_tsv_delim_patch.txt"],["TOOLS-1574","mongod.log.zip",13298832,"over the 5 MB limit","sent in 3 parts"],["TOOLS-1599","items.js",1562,"file type refused","sent as items.js.txt"],["TOOLS-1608","error",5260,"file type refused","sent as error.txt"],["TOOLS-1640","primer-dataset.json",11874761,"over the 5 MB limit","sent in 3 parts"],["TOOLS-1667","SquirrelSetup.log",36200,"file type refused","sent as SquirrelSetup.log.txt"],["TOOLS-1677","cat.999",23000,"file type refused","sent as cat.999.txt"],["TOOLS-1826","panic.patch",2998,"file type refused","sent as panic.patch.txt"],["TOOLS-1826","uq_idx.ar",3275343,"file type refused","sent inside uq_idx.ar.zip"],["TOOLS-1896","dump.log",86041,"file type refused","sent as dump.log.txt"],["TOOLS-1896","mongos.log",99326,"file type refused","sent as mongos.log.txt"],["TOOLS-1955","aggregatedParrot.parrot.parsedIncrementalScores.csv",15810560,"over the 5 MB limit","sent in 4 parts"],["TOOLS-2002","createIndexes.bson",200,"file type refused","sent inside createIndexes.bson.zip"],["TOOLS-2002","oplog.bson",1821,"file type refused","sent inside oplog.bson.zip"],["TOOLS-2079","mongostats",4074,"file type refused","sent as mongostats.txt"],["TOOLS-2079","shStatus.textile",6660,"file type refused","sent as shStatus.textile.txt"],["TOOLS-2131","oplog.patch",1455,"file type refused","sent as oplog.patch.txt"],["TOOLS-2142","playback",34664,"file type refused","sent inside playback.zip"],["TOOLS-2142","recorded.log",18553,"file type refused","sent as recorded.log.txt"],["TOOLS-2142","replayed.log",11031,"file type refused","sent as replayed.log.txt"],["TOOLS-2142","test.py",179,"file type refused","sent as test.py.txt"],["TOOLS-2186","test.err.log",50304,"file type refused","sent as test.err.log.txt"],["TOOLS-2186","test.log",60,"file type refused","sent as test.log.txt"],["TOOLS-2232","local.tar.xz",11326284,"over the 5 MB limit","sent in 3 parts"],["TOOLS-2245","CAvideos.csv",64067991,"over the 5 MB limit","sent in 13 parts"],["TOOLS-2301","verbose_mongod_3.2.log",148323,"file type refused","sent as verbose_mongod_3.2.log.txt"],["TOOLS-2301","verbose_mongod_3.4.log",109625,"file type refused","sent as verbose_mongod_3.4.log.txt"],["TOOLS-2356","studioError",55125,"file type refused","sent inside studioError.zip"],["TOOLS-2403","hang.patch",922,"file type refused","sent as hang.patch.txt"],["TOOLS-2455","repro.archive",571,"file type refused","sent inside repro.archive.zip"],["TOOLS-2531","repro.sh",316,"file type refused","sent as repro.sh.txt"],["TOOLS-2834","md.log",1016419,"file type refused","sent as md.log.txt"],["TOOLS-2964","mongorestore_issue_logs",5803,"file type refused","sent as mongorestore_issue_logs.txt"],["TOOLS-3660","mongod.log",1756356,"file type refused","sent as mongod.log.txt"],["TOOLS-3675","Recording 2024-09-23 095747.mp4",8998006,"over the 5 MB limit","sent in 2 parts"],["TOOLS-4103","testDB.archive",968,"file type refused","sent inside testDB.archive.zip"],["TOOLS-4373","repro_minimal.sh",4642,"file type refused","sent as repro_minimal.sh.txt"],["TOOLS-943","Description",0,"nested more than three levels deep","sent in steps, nesting kept"],["TOOLS-966","Description",0,"nested more than three levels deep","sent in steps, nesting kept"],["TOOLS-1234","Description",0,"nested more than three levels deep","sent in steps, nesting kept"],["TOOLS-1574","Description",0,"nested more than three levels deep","sent in steps, nesting kept"],["TOOLS-1575","Description",0,"nested more than three levels deep","sent in steps, nesting kept"],["TOOLS-1919","Description",0,"nested more than three levels deep","sent in steps, nesting kept"],["TOOLS-2144","Description",0,"nested more than three levels deep","sent in steps, nesting kept"],["TOOLS-3822","Description",0,"nested more than three levels deep","sent in steps, nesting kept"]],"order":[1,0,0,1,0,1,1,1,0,1,1,1,1,0,0,0,0,0,1,1,1,1,0,0,0,1,1,0,1,1,1,1,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,0,1,0,1,1,0,0,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,1,1,1,0,1,1,1,1,0,0,0,0,0,1,1,1,0,1,0,0,0,0,0,1,1,0,0,0,0,0,1,0,0,1,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,1,0,0],"deleted":130};
+const $=(s,r=document)=>r.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),N=D.order.length,F=D.order.reduce((a,b)=>a+b,0);
+let step=0,all=false;
+const fmt=n=>n.toLocaleString("en-US");
+const SAY=[["Its log lists 77 refusals. It says nothing about TOOLS-176, which now has two pages, one of them empty.","On restart it looked in Notion, found the TOOLS-176 page and used it. The read-back found no unexpected differences."],
+["Nothing changes in its log. A file that uploaded once stays marked as delivered.","The read-back flags Note pad.png on TOOLS-1844: File not found on the page."],
+["No way to tell what to put back, so the file stays gone.","A person marked the file for repair. Only that file was sent again, and the next read-back was clean."]];
+function side(id,miss,rep,rows,say){const e=$(id),g=$(".grid",e);
+g.innerHTML=D.order.map((_,i)=>"<i"+(miss(i)?" class=m":rep(i)?" class=r":"")+"></i>").join("");
+const m=D.order.filter((_,i)=>miss(i)).length;g.setAttribute("aria-label",(N-m)+" of "+N+" attachments in Notion");
+$("dl",e).innerHTML=[["Attachments in Notion",fmt(N-m)+" of "+N],...rows].map(r=>"<div><dt>"+r[0]+"</dt><dd>"+r[1]+"</dd></div>").join("");$(".say",e).textContent=say}
+function show(){side("#a",i=>D.order[i]||(step>0&&i===D.deleted),()=>false,[["Descriptions in Notion","3,038 of 3,046"],["Pages for 3,575 issues","3,576"]],SAY[step][0]);
+side("#b",i=>step===1&&i===D.deleted,i=>step===2&&i===D.deleted,[["Descriptions in Notion","3,046 of 3,046"],["Pages for 3,575 issues","3,575"]],SAY[step][1]);
+document.querySelectorAll("[data-s]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===step))}
+const size=b=>!b?"":b>=1048576?(b/1048576).toFixed(1)+" MB":b>=1024?Math.round(b/1024)+" KB":b+" B";
+function list(){const q=$("#q").value.trim().toLowerCase(),k=$("#k").value,r=D.rows.filter(x=>(!k||x[3]===k)&&(x[0]+" "+x[1]).toLowerCase().includes(q)),v=all?r:r.slice(0,12);
+$("#n").textContent=r.length?"Showing "+v.length+" of "+r.length:"Nothing matches. Try an issue such as TOOLS-187.";
+$("#t").innerHTML=v.map(x=>'<tr><td data-l="Issue"><a href="https://jira.mongodb.org/browse/'+esc(x[0])+'">'+esc(x[0])+'</a></td><td data-l="Item">'+esc(x[1])+'</td><td data-l="Size">'+size(x[2])+'</td><td data-l="Script failed">'+esc(x[3])+'</td><td data-l="MigrateOS">'+esc(x[4])+"</td></tr>").join("");
+$("#more").hidden=v.length===r.length}
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{step=+b.dataset.s;show()});
+$("#q").oninput=$("#k").onchange=list;$("#all").onclick=()=>{all=true;list()};
+show();list();
+}</script></body></html>

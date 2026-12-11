@@ -294,6 +294,8 @@ def _text(pages) -> List[Dict[str, Any]]:
 def _note_kind(note: str) -> str:
     if note.startswith("'") and "merged into option" in note:
         return "Options differing only in case or spaces are merged"
+    if note.startswith("Option cut to"):
+        return "Dropdown values cut to Notion's 100-character limit"
     if note.startswith("Comma removed"):
         return "Commas removed from option names (Notion does not allow them)"
     if note.startswith("'") and "is not a number" in note:
